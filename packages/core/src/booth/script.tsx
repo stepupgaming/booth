@@ -20,6 +20,7 @@ import {
   PhoneSaveButtons,
   PlayButton,
   playAll,
+  Tip,
   usePref,
   useSaveFormat,
   useToast,
@@ -39,8 +40,7 @@ import {
 
 const eyebrow = {
   fontSize: 12,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase" as const,
+  fontWeight: 500,
 };
 
 const srOnly = {
@@ -173,7 +173,7 @@ export function openInLongForm(text: string) {
 }
 
 const TAGLINE =
-  "Paste or open a whole script. It runs in the background, then export WAV, MP3, M4A, FLAC or OGG with captions.";
+  "Paste or open a whole script (Word, PDF, ebook, web page or text file). It runs in the background, then exports WAV, MP3, M4A, FLAC or OGG with captions. Lines starting with a name, like NARRATOR:, get that speaker's voice. Notes like [B-roll] and (SFX) are left out. Write [pause 2s] for a longer pause.";
 
 // ---------- opening files ----------
 
@@ -433,12 +433,6 @@ function PasteView({
             </div>
           );
         })}
-        {speakers.length <= 1 ? (
-          <div className="faint small" style={{ lineHeight: 1.5 }}>
-            Lines that start with a name, like NARRATOR: or Host:, get that
-            speaker’s own voice.
-          </div>
-        ) : null}
       </fieldset>
 
       {parsed?.skipped.length ? (
@@ -483,9 +477,6 @@ function PasteView({
             ? `Make all ${plural(lines.length, "line")}`
             : "Paste a script first"}
         </button>
-        <div className="faint small" style={{ textAlign: "center" }}>
-          You can redo any single line afterwards.
-        </div>
       </div>
     </>
   );
@@ -538,10 +529,8 @@ function PasteView({
         <header style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <h1 className="h1" style={{ margin: 0, fontSize: 26 }}>
             Long-form
+            <Tip text={TAGLINE} />
           </h1>
-          <div className="muted" style={{ fontSize: 14, lineHeight: 1.5 }}>
-            {TAGLINE} Write [pause 2s] for a longer pause.
-          </div>
         </header>
         <div style={{ display: "flex", gap: 10 }}>
           <button
@@ -578,21 +567,8 @@ function PasteView({
       <header style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <h1 className="h1" style={{ margin: 0, fontSize: 28 }}>
           Long-form
+          <Tip text={TAGLINE} />
         </h1>
-        <div
-          className="muted"
-          style={{ fontSize: 14, maxWidth: 640, lineHeight: 1.55 }}
-        >
-          {TAGLINE}
-        </div>
-        <div
-          className="faint small"
-          style={{ maxWidth: 640, lineHeight: 1.55 }}
-        >
-          Booth leaves out notes like [B-roll] and (SFX). Lines starting with a
-          name, like NARRATOR:, get that speaker’s voice. Write [pause 2s] where
-          you want a longer pause.
-        </div>
       </header>
       <div
         style={{
@@ -637,10 +613,6 @@ function PasteView({
             </div>
           </div>
           {box}
-          <div className="faint small" style={{ lineHeight: 1.5 }}>
-            Long paragraphs are split at sentence ends. Open or drop a Word
-            file, PDF, ebook, web page or text file.
-          </div>
         </section>
         <section
           aria-label="What Booth will make"
@@ -1063,7 +1035,7 @@ function JobView({ job, onNew }: { job: ScriptJob; onNew: () => void }) {
       <input
         checked={on}
         onChange={(e) => set(e.target.checked)}
-        style={{ width: 18, height: 18, margin: 0, accentColor: "#f0202a" }}
+        style={{ width: 18, height: 18, margin: 0, accentColor: "var(--red-fill)" }}
         type="checkbox"
       />
       {label}
@@ -1158,7 +1130,7 @@ function JobView({ job, onNew }: { job: ScriptJob; onNew: () => void }) {
               lineHeight: 1.55,
               padding: 12,
               borderRadius: 12,
-              background: "rgba(0,0,0,0.3)",
+              background: "var(--b-well)",
               color: "var(--b-text-2)",
               whiteSpace: "pre-wrap",
             }}
@@ -1335,7 +1307,7 @@ function JobView({ job, onNew }: { job: ScriptJob; onNew: () => void }) {
           style={{
             height: 6,
             borderRadius: 3,
-            background: "rgba(255,255,255,0.08)",
+            background: "var(--b-sel)",
             overflow: "hidden",
           }}
         >
@@ -1348,13 +1320,6 @@ function JobView({ job, onNew }: { job: ScriptJob; onNew: () => void }) {
             }}
           />
         </div>
-        {job.running ? (
-          <div className="muted small" style={{ lineHeight: 1.45 }}>
-            {phone
-              ? "Keeps going with the screen off. Booth shows a notification while it works."
-              : "Keeps going if you switch pages or use other apps."}
-          </div>
-        ) : null}
       </section>
 
       <div
@@ -1539,7 +1504,7 @@ export function Script() {
           zIndex: 50,
           pointerEvents: "none",
           padding: 14,
-          background: "rgba(8,8,10,0.55)",
+          background: "color-mix(in oklab, var(--bg) 70%, transparent)",
           backdropFilter: "blur(2px)",
         }}
       >
@@ -1547,7 +1512,7 @@ export function Script() {
           style={{
             height: "100%",
             borderRadius: 22,
-            border: "2px dashed #f0202a",
+            border: "2px dashed var(--red)",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",

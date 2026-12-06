@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { api, canExact, canShape, errText, fileUrl, type Voice, voiceDesc } from "@workspace/core/booth/api";
 import { useBooth } from "@workspace/core/booth/store";
-import { hash, Icon, Orb, PlayButton, useToast, Wave } from "@workspace/core/booth/ui";
+import { hash, Icon, Orb, PlayButton, Tip, useToast, Wave } from "@workspace/core/booth/ui";
 
 function Tag({ label, strong }: { label: string; strong?: boolean }) {
   return <span className={`badge${strong ? " strong" : ""}`}>{label}</span>;
@@ -82,7 +82,7 @@ function VoiceCard({ v, current }: { v: Voice; current: boolean }) {
             <button className="btn ghost sm" onClick={save} style={{ flex: 1 }} type="button">
               Save name
             </button>
-            <button className="btn ghost sm" onClick={del} style={confirmDel ? { borderColor: "rgba(240,32,42,0.6)" } : undefined} type="button">
+            <button className="btn ghost sm" onClick={del} style={confirmDel ? { borderColor: "var(--red)" } : undefined} type="button">
               {confirmDel ? "Really delete?" : "Delete"}
             </button>
             <button
@@ -140,7 +140,10 @@ export function Voices() {
     <>
       <div className="glass" style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <h1 className="h1">Voices</h1>
+          <h1 className="h1">
+            Voices
+            <Tip text="Presets ship with the model and work as Exact or Shapeable. Your own voices are Exact when the High-fidelity pack was installed when you made them; otherwise they are Shapeable." />
+          </h1>
           <div style={{ flex: 1 }} />
           <button className="btn primary" onClick={() => go("create")} type="button">
             {Icon.plus}Create a voice
@@ -163,8 +166,8 @@ export function Voices() {
               padding: "0 14px",
               height: 46,
               borderRadius: 14,
-              background: "rgba(0,0,0,0.25)",
-              border: "1px solid rgba(255,255,255,0.10)",
+              background: "var(--b-well)",
+              border: "1px solid var(--line)",
               flex: "1 1 220px",
               maxWidth: 320,
             }}
@@ -201,7 +204,6 @@ export function Voices() {
           {tab === "mine" && !needle ? (
             <>
               <div style={{ color: "var(--b-text)", fontWeight: 600, fontSize: 15, marginBottom: 4 }}>No voices of your own yet</div>
-              Clone one from a short recording, or shape a new one from a preset.{" "}
               <button className="link" onClick={() => go("create")} type="button">
                 Create a voice
               </button>
@@ -216,10 +218,6 @@ export function Voices() {
         </div>
       )}
 
-      <p className="faint" style={{ margin: 0, fontSize: 13, padding: "0 6px", lineHeight: 1.6 }}>
-        Presets ship with the model and work as Exact or Shapeable. Your own voices are Exact when the High-fidelity pack was installed when
-        you made them; otherwise they are Shapeable.
-      </p>
     </>
   );
 }

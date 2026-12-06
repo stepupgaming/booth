@@ -1,3 +1,4 @@
+// NoFaceTube UI kit: edit in nofacetube-kit/ui, then run sync.py. Local edits get overwritten.
 import React from "react";
 
 const MOBILE_BREAKPOINT = 768;

@@ -15,7 +15,7 @@ import {
   type Voice,
 } from "@workspace/core/booth/api";
 import { isPhone, packPresent, round2, useBooth, useLanguage } from "@workspace/core/booth/store";
-import { DoseSlider, Dropdown, Icon, Orb, PlayButton, usePlayer, useToast, Wave } from "@workspace/core/booth/ui";
+import { DoseSlider, Dropdown, Icon, Orb, PlayButton, Tip, usePlayer, useToast, Wave } from "@workspace/core/booth/ui";
 
 // ---------- audio helpers ----------
 
@@ -126,9 +126,9 @@ function Steps({ labels, step, max, onGo }: { labels: string[]; step: number; ma
                 gap: 8,
                 padding: "6px 12px 6px 6px",
                 borderRadius: 999,
-                color: cur ? "#fff" : done ? "var(--b-text-2)" : "var(--b-fainter)",
-                background: cur ? "rgba(255,255,255,0.09)" : "transparent",
-                border: `1px solid ${cur ? "rgba(255,255,255,0.14)" : "transparent"}`,
+                color: cur ? "var(--b-text)" : done ? "var(--b-text-2)" : "var(--b-fainter)",
+                background: cur ? "var(--b-sel)" : "transparent",
+                border: `1px solid ${cur ? "var(--line-strong)" : "transparent"}`,
               }}
               type="button"
             >
@@ -142,14 +142,14 @@ function Steps({ labels, step, max, onGo }: { labels: string[]; step: number; ma
                   justifyContent: "center",
                   fontSize: 12,
                   fontWeight: 600,
-                  background: cur ? "var(--b-red-grad)" : done ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.06)",
+                  background: cur ? "var(--b-red-grad)" : done ? "var(--line-strong)" : "var(--b-hover)",
                 }}
               >
                 {i + 1}
               </span>
               {l}
             </button>
-            {i < labels.length - 1 ? <span style={{ width: 18, height: 1, background: "rgba(255,255,255,0.14)" }} /> : null}
+            {i < labels.length - 1 ? <span style={{ width: 18, height: 1, background: "var(--line-strong)" }} /> : null}
           </li>
         );
       })}
@@ -206,8 +206,8 @@ function Tile({ icon, title, sub, onClick }: { icon: React.ReactNode; title: str
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "rgba(240,32,42,0.10)",
-          border: "1px solid rgba(240,32,42,0.3)",
+          background: "var(--red-wash)",
+          border: "1px solid var(--red)",
         }}
       >
         {icon}
@@ -558,7 +558,12 @@ export function CreateVoice() {
     <>
       <div className="glass" style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <h1 className="h1">Create a voice</h1>
+          <h1 className="h1">
+            Create a voice
+            {src === "clip" && step === 0 ? (
+              <Tip text="One person talking, no music, no other voices. A phone voice note is fine. Up to 60 s helps High-fidelity; Quick is happy with 10 s. The clone copies the room too, so an echoey hall stays echoey." />
+            ) : null}
+          </h1>
           <div style={{ flex: 1 }} />
           <div aria-label="How to make the voice" className="seg" role="group">
             <button aria-pressed={src === "clip"} disabled={!!busy} onClick={() => reset("clip")} type="button">
@@ -599,7 +604,7 @@ export function CreateVoice() {
             {recording ? (
               <div className="tile" lang={language.replace("_", "-")} style={{ padding: 18, fontSize: 16, lineHeight: 1.7, color: "var(--b-text)" }}>
                 <div className="muted small" style={{ marginBottom: 6 }}>
-                  Read this in your normal voice. About 30 seconds is plenty.
+                  Read aloud · about 30 s
                 </div>
                 {passageFor(language)}
               </div>
@@ -627,7 +632,7 @@ export function CreateVoice() {
                             minWidth: 0.5,
                             borderRadius: 1,
                             height: Math.max(2, Math.round(v * 60)),
-                            background: inSel ? "#fff" : "rgba(255,255,255,0.2)",
+                            background: inSel ? "var(--ink)" : "color-mix(in oklab, var(--ink) 20%, transparent)",
                           }}
                         />
                       );
@@ -641,7 +646,7 @@ export function CreateVoice() {
                         width: `${(selLen / dur) * 100}%`,
                         border: "1.5px solid var(--b-red)",
                         borderRadius: 8,
-                        background: "rgba(240,32,42,0.07)",
+                        background: "var(--red-wash)",
                         pointerEvents: "none",
                       }}
                     />
@@ -681,11 +686,6 @@ export function CreateVoice() {
               </div>
             ) : null}
           </div>
-          <aside className="glass muted" style={{ flex: "1 1 260px", maxWidth: 360, padding: 20, lineHeight: 1.6, fontSize: 13 }}>
-            <div style={{ color: "var(--b-text)", fontWeight: 600, fontSize: 15, marginBottom: 6 }}>Tips for a good clone</div>
-            One person talking, no music, no other voices. A phone voice note is fine. Up to 60 s helps High-fidelity; Quick is happy with
-            10 s. The clone copies the room too, so an echoey hall stays echoey.
-          </aside>
         </div>
       ) : null}
 
@@ -698,20 +698,20 @@ export function CreateVoice() {
               name: "High-fidelity",
               meta: "Exact + Shapeable · about 20 s",
               off: !hifiInstalled,
-              desc: "The model keeps your recording and listens to it every time it speaks. Closest to the real person, especially on clean audio. Also saves the fingerprint, so you can still shape it.",
+              desc: "The model keeps your recording and listens to it every time it speaks. Closest to the real person, especially on clean audio. Also saves the fingerprint, so you can still shape it. Some takes can jump in pitch: the Test step makes three so you can hear it.",
               note: hifiInstalled
-                ? "Some takes can jump in pitch: the Test step makes three so you can hear it."
+                ? ""
                 : phone
-                  ? "Not on phones yet: it needs a 5.6 GB pack. Quick works on every phone."
-                  : "Needs the High-fidelity pack (5.6 GB). Download it in Settings.",
+                  ? "Not on phones yet (5.6 GB pack)"
+                  : "Needs the High-fidelity pack (5.6 GB) from Settings",
             },
             {
               id: false,
               name: "Quick",
               meta: "Shapeable only · about 1 s",
               off: false,
-              desc: "Saves a fingerprint of the voice. Works from 10 seconds. A bit less like them, but every control works and it needs no extra download.",
-              note: "Good for noisy clips: on rough audio it is about as close as High-fidelity.",
+              desc: "Saves a fingerprint of the voice. Works from 10 seconds. A bit less like them, but every control works and it needs no extra download. Good for noisy clips: on rough audio it is about as close as High-fidelity.",
+              note: "",
             },
           ].map((m) => {
             const on = (hifi && hifiInstalled) === m.id;
@@ -732,9 +732,9 @@ export function CreateVoice() {
                 <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   <span style={{ fontWeight: 600, fontSize: 15 }}>
                     {m.name} <span className="faint" style={{ fontWeight: 400 }}>· {m.meta}</span>
+                    <Tip text={m.desc} />
                   </span>
-                  <span style={{ color: "var(--b-text-2)", lineHeight: 1.5 }}>{m.desc}</span>
-                  <span className="faint small">{m.note}</span>
+                  {m.note ? <span className="faint small">{m.note}</span> : null}
                 </span>
               </label>
             );
@@ -780,9 +780,6 @@ export function CreateVoice() {
               />
             </label>
           </div>
-          <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-            No recording needed. Saves a Shapeable voice with these settings baked in.
-          </p>
           {catalog ? (
             <div className="chips" style={{ gap: 6 }}>
               {Object.entries(catalog.presets).map(([label, map]) => (
@@ -846,7 +843,7 @@ export function CreateVoice() {
             ) : null}
           </div>
           <label className="lbl">
-            Description (optional, shown on the voice card)
+            Description (optional)
             <input className="field" onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Rupert, deeper and older" value={description} />
           </label>
         </div>
@@ -855,11 +852,16 @@ export function CreateVoice() {
       {/* Step: test */}
       {step === testStep ? (
         <div className="glass" style={{ padding: 22, display: "flex", flexDirection: "column", gap: 16 }}>
-          <p style={{ margin: 0, color: "var(--b-text-2)", lineHeight: 1.6 }}>
-            {src === "clip"
-              ? "Three test takes of the same line. If none sound like them, go back and pick a cleaner part of the recording."
-              : "Three test takes of the same line. Not quite right? Go back and move the sliders."}
-          </p>
+          <h2 className="h2">
+            Test takes
+            <Tip
+              text={
+                src === "clip"
+                  ? "Three takes of the same line. If none sound like them, go back and pick a cleaner part of the recording."
+                  : "Three takes of the same line. Not quite right? Go back and move the sliders."
+              }
+            />
+          </h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
             {tests.map((t, i) => (
               <TakeCard key={t.id} n={i + 1} t={t} />
@@ -906,28 +908,19 @@ export function CreateVoice() {
               <input className="field" disabled={!!saved} onChange={(e) => setName(e.target.value)} placeholder="My voice" value={name} />
             </label>
           </div>
-          <div className="muted" style={{ fontSize: 13, lineHeight: 1.6 }}>
-            {src === "clip" ? (
-              <>
-                Saves as{" "}
-                {made && canExact(made.voice) ? (
-                  <>
-                    <span className="badge strong">Exact</span> and <span className="badge">Shapeable</span>: the trimmed clip, its codes and
-                    its voice fingerprint.
-                  </>
-                ) : (
-                  <>
-                    <span className="badge">Shapeable</span>: the trimmed clip and its voice fingerprint.
-                  </>
-                )}{" "}
-                Kept on this computer only.
-              </>
-            ) : (
-              <>
-                Saves as <span className="badge">Shapeable</span>: {baseVoice?.name ?? "the base voice"} with your settings baked in. Kept on
-                this computer only.
-              </>
-            )}
+          <div className="muted" style={{ fontSize: 13, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            Saves as
+            {src === "clip" && made && canExact(made.voice) ? <span className="badge strong">Exact</span> : null}
+            <span className="badge">Shapeable</span>
+            <Tip
+              text={
+                src === "clip"
+                  ? made && canExact(made.voice)
+                    ? "The trimmed clip, its codes and its voice fingerprint. Kept on this computer only."
+                    : "The trimmed clip and its voice fingerprint. Kept on this computer only."
+                  : `${baseVoice?.name ?? "The base voice"} with your settings baked in. Kept on this computer only.`
+              }
+            />
           </div>
           {saved ? (
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>

@@ -14,6 +14,7 @@ import {
   usePref,
   useSaveFormat,
   useToast,
+  Tip,
   Wave,
 } from "@workspace/core/booth/ui";
 
@@ -164,7 +165,7 @@ function TakeRow({
           className="btn ghost sm icon-btn"
           onBlur={() => setConfirmDel(false)}
           onClick={del}
-          style={confirmDel ? { borderColor: "rgba(240,32,42,0.6)" } : undefined}
+          style={confirmDel ? { borderColor: "var(--red)" } : undefined}
           title="Delete"
           type="button"
         >
@@ -278,10 +279,10 @@ export function Library() {
         <div className="glass muted" style={{ padding: 22, lineHeight: 1.6 }}>
           <div style={{ color: "var(--b-text)", fontWeight: 600, fontSize: 15, marginBottom: 4 }}>
             {show === "saved" ? "Nothing saved yet" : "No takes yet"}
+            {show === "saved" ? <Tip text="Press save on a take in the Studio to keep it here. Exports land here too." /> : null}
           </div>
           {show === "saved" ? (
             <>
-              Press {Icon.save} on a take in the Studio to keep it here. Exports land here too.{" "}
               {takes.length ? (
                 <button className="link" onClick={() => setShow("all")} type="button">
                   See all {takes.length} takes
@@ -289,7 +290,7 @@ export function Library() {
               ) : null}
             </>
           ) : (
-            "Every line you generate shows up here, grouped by voice."
+            null
           )}{" "}
           <button className="link" onClick={() => go("studio")} type="button">
             Open the Studio

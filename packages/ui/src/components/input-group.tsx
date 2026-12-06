@@ -1,3 +1,4 @@
+// NoFaceTube UI kit: edit in nofacetube-kit/ui, then run sync.py. Local edits get overwritten.
 "use client";
 
 import { Button } from "@workspace/ui/components/button";

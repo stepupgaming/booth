@@ -10,6 +10,7 @@ import {
   FormatPicker,
   Icon,
   Orb,
+  Tip,
   PhoneSaveButtons,
   PlayButton,
   playAll,
@@ -430,7 +431,7 @@ export function Studio() {
         >
           <Orb id={voice?.id ?? "x"} size={76} spin={running !== null} />
           <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: "1 1 200px" }}>
-            <span className="muted" style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+            <span className="muted" style={{ fontSize: 12 }}>
               Speaking as
             </span>
             <span style={{ fontSize: 30, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.1 }}>{voice?.name ?? "…"}</span>
@@ -442,6 +443,7 @@ export function Studio() {
             </span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end" }}>
+            <div style={{ display: "flex", alignItems: "center" }}>
             <div aria-label="Voice mode" className="seg" role="group">
               <button aria-pressed={exact} disabled={!exactOk} onClick={() => setMode("exact")} type="button">
                 Exact
@@ -450,21 +452,21 @@ export function Studio() {
                 Shapeable
               </button>
             </div>
-            <span className="muted" style={{ fontSize: 12, maxWidth: 300, textAlign: "right", lineHeight: 1.5 }}>
-              {exact
-                ? "Hears the recording itself. Closest to the real person. Mood, delivery and pitch work."
-                : exactOk
-                  ? "Uses a fingerprint of the voice. A little less like them, but gender, age, texture, accent and room open up."
-                  : "This voice is a fingerprint only (a Quick clone or a designed voice). Every control works."}
-            </span>
+            <Tip
+              text={
+                exact
+                  ? "Exact hears the recording itself: closest to the real person. Mood, delivery and pitch work."
+                  : exactOk
+                    ? "Shapeable uses a fingerprint of the voice: a little less like them, but gender, age, texture, accent and room open up."
+                    : "This voice is a fingerprint only (a Quick clone or a designed voice), so it's Shapeable. Every control works."
+              }
+            />
+            </div>
           </div>
         </div>
 
         <div className="glass" style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: 10 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <h1 style={{ margin: 0, fontSize: 18, fontWeight: 600, letterSpacing: "-0.01em" }}>Lines</h1>
-            <span className="muted small">Try a few lines, hear a few takes, tune the sound.</span>
-          </div>
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 600, letterSpacing: "-0.01em" }}>Lines</h1>
           {lines.map((l, i) => {
             const on = i === selIdx;
             const k = l.takes.findIndex((t) => t.id === l.kept);
@@ -480,11 +482,11 @@ export function Studio() {
                   borderRadius: 14,
                   ...(on
                     ? {
-                        background: "rgba(240,32,42,0.06)",
-                        border: "1px solid rgba(240,32,42,0.42)",
-                        boxShadow: "inset 3px 0 0 #F0202A",
+                        background: "var(--red-wash)",
+                        border: "1px solid var(--red)",
+                        boxShadow: "inset 3px 0 0 var(--red)",
                       }
-                    : { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }),
+                    : { background: "var(--surface)", border: "1px solid var(--line)" }),
                 }}
               >
                 <span className="mono" style={{ color: "var(--b-fainter)", fontSize: 12 }}>
@@ -651,7 +653,7 @@ export function Studio() {
           ) : null}
           {longHint && !running && written(lines) > LONG_PASTE ? (
             <div className="muted small" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <span>Long script? Long-form runs it in the background.</span>
+              <span>Long script?</span>
               <button className="btn ghost sm" onClick={moveToLongForm} type="button">
                 Open in Long-form
               </button>
@@ -836,12 +838,9 @@ export function Studio() {
             onChange={(v) => up({ steady: v })}
             poles={steady ? `${steady}%` : "default"}
             step={1}
-            title="Double-click to reset"
+            title="Steadier takes sound more alike from one to the next, with a little less life. Double-click to reset."
             value={steady}
           />
-          <p className="faint" style={{ margin: 0, fontSize: 12, lineHeight: 1.5 }}>
-            Steadier takes sound more alike from one to the next, with a little less life.
-          </p>
         </Fold>
 
         <div
@@ -852,8 +851,8 @@ export function Studio() {
             padding: 16,
             borderRadius: 18,
             ...(exact
-              ? { background: "rgba(0,0,0,0.22)", border: "1px dashed rgba(255,255,255,0.14)" }
-              : { background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.14)" }),
+              ? { background: "var(--b-well)", border: "1px dashed var(--line-strong)" }
+              : { background: "var(--b-hover)", border: "1px solid var(--line-strong)" }),
           }}
         >
           <Fold
@@ -865,15 +864,10 @@ export function Studio() {
             open={shapeOpen}
             title="Shape the voice"
           >
-          {exact ? (
-            <p style={{ margin: 0, fontSize: 13, color: "var(--b-text-2)", lineHeight: 1.5 }}>
-              These change who is speaking, so they need the Shapeable voice.{" "}
-              {shapeOk ? (
-                <button className="link" onClick={() => setMode("shapeable")} type="button">
-                  Switch
-                </button>
-              ) : null}
-            </p>
+          {exact && shapeOk ? (
+            <button className="btn ghost sm" onClick={() => setMode("shapeable")} style={{ alignSelf: "flex-start" }} type="button">
+              Switch to Shapeable
+            </button>
           ) : null}
           <DoseSlider
             disabled={exact}

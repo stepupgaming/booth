@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, InfoIcon } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import {
   createContext,
@@ -18,16 +18,9 @@ import { type AudioFormat, api as boothApi, errText } from "@workspace/core/boot
 
 // ---------- background and brand ----------
 
+/** The old glass backdrop (drifting orbs and grain). Flat now, so it draws nothing. */
 export function Backdrop() {
-  return (
-    <>
-      <div aria-hidden="true" className="b-orbs">
-        <span className="o1" />
-        <span className="o2" />
-      </div>
-      <div aria-hidden="true" className="b-grain" />
-    </>
-  );
+  return null;
 }
 
 export function Brand() {
@@ -42,15 +35,6 @@ export function Brand() {
   );
 }
 
-const ORBS = [
-  "radial-gradient(circle at 32% 28%, #FFF 0%, #FFB0B0 11%, #F0202A 44%, #3A0408 100%)",
-  "radial-gradient(circle at 32% 28%, #FFF 0%, #B9FFF1 16%, #4FE3CF 48%, #2856C8 100%)",
-  "radial-gradient(circle at 32% 28%, #FFF 0%, #E2D4FF 16%, #9C7BFF 48%, #3B1F8F 100%)",
-  "radial-gradient(circle at 32% 28%, #FFF 0%, #FFE7A8 16%, #FFB24A 48%, #B4402E 100%)",
-  "radial-gradient(circle at 32% 28%, #FFF 0%, #FFD0E4 16%, #FF6FA8 48%, #5A2A9E 100%)",
-  "radial-gradient(circle at 32% 28%, #FFF 0%, #CDE9FF 16%, #6FB6FF 48%, #2B3A8F 100%)",
-];
-
 export const hash = (s: string) => {
   let h = 2_166_136_261;
   for (let i = 0; i < s.length; i++) {
@@ -59,8 +43,11 @@ export const hash = (s: string) => {
   return Math.abs(h);
 };
 
-export const orbFor = (id: string) => ORBS[hash(id) % ORBS.length] as string;
+/** Five bar heights for a voice, the same every time for the same id. */
+const barsFor = (id: string) =>
+  [0, 1, 2, 3, 4].map((i) => ({ x: 10.5 + i * 6, h: 10 + (hash(`${id}:${i}`) % 19) }));
 
+/** A voice's badge: five red bars on a dark square. `spin` makes the bars pulse while it speaks. */
 export function Orb({
   id,
   size = 44,
@@ -70,11 +57,13 @@ export function Orb({
   size?: number;
   spin?: boolean;
 }) {
-  const bg = spin ? ORBS[0] : orbFor(id);
   return (
-    <span className="orb" style={{ width: size, height: size }}>
-      {spin ? <i className="spin" /> : <i className="glow" style={{ background: bg }} />}
-      <i className="ball" style={{ background: bg }} />
+    <span aria-hidden="true" className={spin ? "orb spin" : "orb"} style={{ width: size, height: size }}>
+      <svg viewBox="0 0 48 48">
+        {barsFor(id).map(({ x, h }) => (
+          <rect fill="currentColor" height={h} key={x} width="3" x={x} y={24 - h / 2} />
+        ))}
+      </svg>
     </span>
   );
 }
@@ -121,18 +110,18 @@ export const Icon = {
     </svg>
   ),
   upload: (
-    <svg aria-hidden="true" fill="none" height="24" stroke="#F0202A" strokeWidth="1.8" viewBox="0 0 24 24" width="24">
+    <svg aria-hidden="true" fill="none" height="24" stroke="currentColor" style={{ color: "var(--red)" }} strokeWidth="1.8" viewBox="0 0 24 24" width="24">
       <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
     </svg>
   ),
   micRed: (
-    <svg aria-hidden="true" fill="none" height="24" stroke="#F0202A" strokeWidth="1.8" viewBox="0 0 24 24" width="24">
+    <svg aria-hidden="true" fill="none" height="24" stroke="currentColor" style={{ color: "var(--red)" }} strokeWidth="1.8" viewBox="0 0 24 24" width="24">
       <rect height="11" rx="3" width="6" x="9" y="3" />
       <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
     </svg>
   ),
   search: (
-    <svg aria-hidden="true" fill="none" height="16" stroke="#B3B8C5" strokeWidth="2" viewBox="0 0 24 24" width="16">
+    <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" style={{ color: "var(--ink-muted)" }} strokeWidth="2" viewBox="0 0 24 24" width="16">
       <circle cx="11" cy="11" r="7" />
       <path d="M20 20l-4-4" />
     </svg>
@@ -418,9 +407,9 @@ export function usePeaks(url: string | null, n: number, seed: number) {
   }, [full, seed, n]);
 }
 
-const PLAYED = "#FFFFFF";
-const UNPLAYED = "rgba(255,255,255,0.20)";
-const REST = "rgba(255,255,255,0.32)";
+const PLAYED = "var(--ink)";
+const UNPLAYED = "color-mix(in oklab, var(--ink) 20%, transparent)";
+const REST = "color-mix(in oklab, var(--ink) 32%, transparent)";
 
 /** px from one 1.5px bar to the next. The bar count follows the width, so nothing ever overflows. */
 const PITCH = 4;
@@ -617,6 +606,65 @@ export function Switch({
       <span />
     </button>
   );
+}
+
+/**
+ * The brand rule: the UI never explains itself on screen. An explanation goes here,
+ * behind a small info icon, and shows on hover or keyboard focus.
+ */
+export function Tip({ text }: { text: string }) {
+  return (
+    <button aria-label={text} className="tip" data-tip={text} type="button">
+      <InfoIcon aria-hidden="true" size={14} />
+    </button>
+  );
+}
+
+// ---------- theme ----------
+
+export type ThemeChoice = "system" | "light" | "dark";
+const THEME_KEY = "theme"; // same key as the theme script in the page head
+
+const applyTheme = (t: ThemeChoice) => {
+  const dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark", dark);
+};
+
+/** System, light or dark. Saved on this computer; System follows Windows. */
+export function useThemeChoice(): [ThemeChoice, (t: ThemeChoice) => void] {
+  const [choice, setChoice] = useState<ThemeChoice>("system");
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(THEME_KEY);
+    } catch {
+      // storage can be off; System it is
+    }
+    setChoice(saved === "light" || saved === "dark" ? saved : "system");
+  }, []);
+  useEffect(() => {
+    if (choice !== "system") {
+      return;
+    }
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const on = () => applyTheme("system");
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [choice]);
+  const set = useCallback((t: ThemeChoice) => {
+    try {
+      if (t === "system") {
+        localStorage.removeItem(THEME_KEY);
+      } else {
+        localStorage.setItem(THEME_KEY, t);
+      }
+    } catch {
+      // not saved, still applied for this session
+    }
+    applyTheme(t);
+    setChoice(t);
+  }, []);
+  return [choice, set];
 }
 
 // ---------- dropdown ----------

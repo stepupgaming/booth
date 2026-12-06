@@ -92,6 +92,12 @@ Booth is made by [NoFaceTube](https://nofacetube.com) and released under the Apa
 Apache 2.0 (weights) and MIT (code) licenses; each engine includes that license as
 `LICENSE-ZONOS3.txt`. The optional NVIDIA engine bundles NVIDIA CUDA runtime libraries under NVIDIA's
 redistribution terms.
+The app bundles the Inter and JetBrains Mono fonts under the SIL Open Font License (see
+`apps/native/src/fonts`).
+
+The code is open, the brand isn't: the names NoFaceTube and Booth, the hooded-figure logo and the
+app icons are NoFaceTube's and aren't covered by the Apache License (see its section 6). If you ship
+a fork, give it your own name and icon.
 
 Clone only voices you own or have permission to use, and label AI voiceover where your platform
 asks you to.
