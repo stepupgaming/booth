@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, type DownloadEvent, errText, type Pack, type PackInfo, type SystemCheck } from "@workspace/core/booth/api";
 import { isPhone, useBooth } from "@workspace/core/booth/store";
-import { Backdrop, Brand, PlayButton, useToast, Wave } from "@workspace/core/booth/ui";
+import { Backdrop, Brand, PlayButton, Tip, useToast, Wave } from "@workspace/core/booth/ui";
 
 const PACK_TEXT: Record<Pack, { name: string; desc: string; files: string }> = {
   core: {
@@ -38,7 +38,8 @@ const ORDER: Pack[] = ["core", "gpu_engine", "full_decoder", "exact"];
 const CHECK_OK = "M5 12l5 5 9-10";
 const CHECK_WARN = "M12 7v6M12 17h.01";
 
-function CheckRow({ ok, title, detail }: { ok: boolean; title: string; detail: string }) {
+/** One check: a title, an optional visible note (data or a fix), and an optional tooltip (the why). */
+function CheckRow({ ok, title, detail, tip }: { ok: boolean; title: string; detail?: string; tip?: string }) {
   return (
     <div className="tile" style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px" }}>
       <span
@@ -50,9 +51,9 @@ function CheckRow({ ok, title, detail }: { ok: boolean; title: string; detail: s
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: ok ? "rgba(94,240,192,0.14)" : "rgba(255,181,71,0.12)",
+          background: ok ? "color-mix(in oklab, var(--success) 14%, transparent)" : "color-mix(in oklab, var(--warning) 12%, transparent)",
           color: ok ? "var(--b-ok)" : "var(--b-warn)",
-          boxShadow: ok ? "0 0 18px rgba(94,240,192,0.25)" : "none",
+          boxShadow: ok ? "none" : "none",
         }}
       >
         <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24" width="16">
@@ -60,10 +61,15 @@ function CheckRow({ ok, title, detail }: { ok: boolean; title: string; detail: s
         </svg>
       </span>
       <span style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
-        <span style={{ fontWeight: 500 }}>{title}</span>
-        <span className="muted" style={{ fontSize: 13 }}>
-          {detail}
+        <span style={{ fontWeight: 500 }}>
+          {title}
+          {tip ? <Tip text={tip} /> : null}
         </span>
+        {detail ? (
+          <span className="muted" style={{ fontSize: 13 }}>
+            {detail}
+          </span>
+        ) : null}
       </span>
     </div>
   );
@@ -74,7 +80,7 @@ function ChipRow({ system }: { system: SystemCheck }) {
   if (isPhone(system)) {
     return (
       <CheckRow
-        detail="Booth runs on the phone’s processor. A line takes a few seconds."
+        tip="Booth runs on the phone’s processor. A line takes a few seconds."
         ok={true}
         title={`${system.cpu_threads}-core processor · ${Math.round(system.ram_gb)} GB memory`}
       />
@@ -84,7 +90,7 @@ function ChipRow({ system }: { system: SystemCheck }) {
   if (system.gpu_kind === "apple") {
     return (
       <CheckRow
-        detail="Booth runs on the Mac’s graphics (Metal) while it talks, and frees it when you close the app."
+        tip="Booth runs on the Mac’s graphics (Metal) while it talks, and frees it when you close the app."
         ok={true}
         title={`${system.gpu} · ${Math.round(system.ram_gb)} GB`}
       />
@@ -93,7 +99,7 @@ function ChipRow({ system }: { system: SystemCheck }) {
   if (system.gpu_kind === "nvidia") {
     return (
       <CheckRow
-        detail={
+        tip={
           system.platform === "windows"
             ? "Booth can run on this card. Its engine is ticked on the next step; without it Booth uses the processor."
             : "Booth runs on the processor here; the graphics card engine is Windows-only for now."
@@ -105,7 +111,7 @@ function ChipRow({ system }: { system: SystemCheck }) {
   }
   return (
     <CheckRow
-      detail="No NVIDIA graphics card, so Booth runs on the processor. A line takes a few seconds."
+      tip="No NVIDIA graphics card, so Booth runs on the processor. A line takes a few seconds."
       ok={true}
       title={cpu}
     />
@@ -237,19 +243,21 @@ export function Setup({ onDone }: { onDone: () => void }) {
                 height: "100%",
                 borderRadius: 28,
                 objectFit: "cover",
-                border: "1px solid rgba(255,255,255,0.08)",
-                boxShadow: "0 24px 60px rgba(0,0,0,0.6)",
+                border: "1px solid var(--line)",
+                boxShadow: "none",
               }}
               width={232}
             />
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, textAlign: "center" }}>
-            <div className="mono muted" style={{ fontSize: 12, letterSpacing: "0.12em", textTransform: "uppercase" }}>
+            <div className="mono muted" style={{ fontSize: 12 }}>
               Step {step + 1} of 3
             </div>
-            <h1 className="setup-head">{heads[step]}</h1>
-            <p className="setup-sub">{subs[step]}</p>
+            <h1 className="setup-head">
+              {heads[step]}
+              <Tip text={subs[step]} />
+            </h1>
           </div>
 
           <div className="glass setup-card">
@@ -271,7 +279,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
                     }
                   />
                   <CheckRow
-                    detail={
+                    tip={
                       phone
                         ? "The voice engine runs on the phone itself. No account, no cloud."
                         : "No Python or PyTorch: the engine is one native program."
@@ -320,11 +328,11 @@ export function Setup({ onDone }: { onDone: () => void }) {
                         <span style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
                           <span style={{ fontWeight: 600, fontSize: 15 }}>
                             {t.name}
+                            <Tip text={t.desc} />
                             {p === "full_decoder" && !present ? <span className="faint" style={{ fontWeight: 400 }}> · recommended</span> : null}
                           </span>
                           <span className="mono faint">{size}</span>
                         </span>
-                        <span style={{ color: "var(--b-text-2)", lineHeight: 1.5 }}>{t.desc}</span>
                         <span className="mono" style={{ fontSize: 11, color: "var(--b-fainter)" }}>
                           {t.files}
                         </span>
@@ -361,9 +369,9 @@ export function Setup({ onDone }: { onDone: () => void }) {
                   style={{
                     height: 12,
                     borderRadius: 6,
-                    background: "rgba(255,255,255,0.08)",
+                    background: "var(--b-sel)",
                     overflow: "hidden",
-                    boxShadow: "inset 0 1px 2px rgba(0,0,0,0.4)",
+                    boxShadow: "none",
                   }}
                 >
                   <div
@@ -372,7 +380,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
                       width: `${pct}%`,
                       borderRadius: 6,
                       background: "var(--b-red)",
-                      boxShadow: "0 0 14px rgba(240,32,42,0.4)",
+                      boxShadow: "none",
                       transition: "width 0.3s",
                     }}
                   />
@@ -385,10 +393,9 @@ export function Setup({ onDone }: { onDone: () => void }) {
                       : ev
                         ? `Downloading ${ev.file}`
                         : "Starting…"}
-                </div>
-                <div className="faint" style={{ fontSize: 13, lineHeight: 1.6 }}>
-                  Resumes where it left off if you close the app. Every file is checked after download. While you wait, hear a voice: this sample
-                  ships with Booth.
+                  {failed || finished ? null : (
+                    <Tip text="Resumes where it left off if you close the app. Every file is checked after download." />
+                  )}
                 </div>
                 <div className="tile" style={{ display: "flex", alignItems: "center", gap: 14, padding: "10px 16px 10px 10px" }}>
                   <PlayButton label="a sample of Rupert" src="/sample-rupert.mp3" />

@@ -14,7 +14,7 @@ import {
   type Settings as S,
 } from "@workspace/core/booth/api";
 import { isPhone, useBooth } from "@workspace/core/booth/store";
-import { Dropdown, Icon, Switch, usePlayer, useToast } from "@workspace/core/booth/ui";
+import { Dropdown, Icon, Switch, type ThemeChoice, Tip, usePlayer, useThemeChoice, useToast } from "@workspace/core/booth/ui";
 
 const TOOLS: [string, string][] = [
   ["status", "Is the engine up, which packs are installed"],
@@ -28,11 +28,14 @@ const TOOLS: [string, string][] = [
   ["create_voice", "Clone from a clip (only if you allow it below)"],
 ];
 
-function Section({ title, children, sub }: { title: string; sub?: string; children: React.ReactNode }) {
+function Section({ title, children, sub, tip }: { title: string; sub?: string; tip?: string; children: React.ReactNode }) {
   return (
     <section className="glass" style={{ padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
       <div>
-        <h2 className="h2">{title}</h2>
+        <h2 className="h2">
+          {title}
+          {tip ? <Tip text={tip} /> : null}
+        </h2>
         {sub ? (
           <p className="muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
             {sub}
@@ -44,11 +47,14 @@ function Section({ title, children, sub }: { title: string; sub?: string; childr
   );
 }
 
-function Row({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
+function Row({ title, sub, tip, children }: { title: string; sub?: string; tip?: string; children: React.ReactNode }) {
   return (
     <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
       <span style={{ display: "flex", flexDirection: "column", flex: "1 1 260px", lineHeight: 1.45 }}>
-        <span style={{ fontWeight: 500 }}>{title}</span>
+        <span style={{ fontWeight: 500 }}>
+          {title}
+          {tip ? <Tip text={tip} /> : null}
+        </span>
         {sub ? <span className="muted small">{sub}</span> : null}
       </span>
       {children}
@@ -91,12 +97,13 @@ function Mcp() {
       </div>
       {tab === "desktop" ? (
         <Row
-          sub={
+          sub={claude?.connected || claude?.desktop_found ? undefined : "Claude Desktop isn’t installed"}
+          tip={
             claude?.connected
-              ? "Booth is set up in Claude Desktop. Restart Claude if its tools don’t show."
+              ? "Restart Claude if Booth’s tools don’t show."
               : claude?.desktop_found
                 ? "Opens the Booth extension in Claude Desktop, which asks you to confirm."
-                : "Claude Desktop wasn’t found on this computer. Install it first, or use the snippet."
+                : "Install Claude Desktop first, or use the snippet below."
           }
           title={claude?.connected ? "Connected" : "One-click install"}
         >
@@ -122,11 +129,7 @@ function Mcp() {
       ) : null}
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <span className="muted small">
-          {tab === "code"
-            ? "Run this once in a terminal:"
-            : tab === "cursor"
-              ? "Add this to the client’s MCP config (Cursor: .cursor/mcp.json):"
-              : "Or add it by hand to claude_desktop_config.json:"}
+          {tab === "code" ? "Terminal" : tab === "cursor" ? ".cursor/mcp.json" : "claude_desktop_config.json"}
         </span>
         <div style={{ position: "relative" }}>
           <pre className="code" style={{ margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
@@ -331,7 +334,7 @@ function Pronunciations({ settings, save }: { settings: S | undefined; save: (p:
   return (
     <>
       {list.length === 0 ? (
-        <span className="muted small">No words yet. Add one when a name or an acronym comes out wrong.</span>
+        <span className="muted small">No words yet</span>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {list.map((r, i) => (
@@ -343,7 +346,7 @@ function Pronunciations({ settings, save }: { settings: S | undefined; save: (p:
                 gap: 8,
                 alignItems: "center",
                 flexWrap: "wrap",
-                ...(i > 0 ? { borderTop: "1px solid rgba(255, 255, 255, 0.08)", paddingTop: 12 } : {}),
+                ...(i > 0 ? { borderTop: "1px solid var(--line)", paddingTop: 12 } : {}),
               }}
             >
               <span
@@ -513,14 +516,14 @@ function RunOn({ settings, save }: { settings: S | undefined; save: (p: Partial<
     }
   };
   const pct = dl?.total_bytes ? Math.round((dl.done_bytes / dl.total_bytes) * 100) : 0;
-  const sub = dl
-    ? `Downloading the graphics engine · ${pct}% · ${(dl.rate / 1e6).toFixed(1)} MB/s`
-    : value === "vulkan"
+  const sub = dl ? `Downloading the graphics engine · ${pct}% · ${(dl.rate / 1e6).toFixed(1)} MB/s` : value === "vulkan" ? "Beta" : undefined;
+  const tip =
+    value === "vulkan"
       ? "Beta for AMD and Intel cards. Tell us if it worked for you at nofacetube.com/tools/booth/gpu-beta"
       : "The graphics card is faster. The processor keeps the card free for games or video work.";
   return (
     <>
-      <Row sub={sub} title="Run on">
+      <Row sub={sub} tip={tip} title="Run on">
         {busy && !dl ? <span className="spinner" /> : null}
         <Dropdown label="Run on" onChange={change} options={options} style={{ width: 210 }} value={value} />
       </Row>
@@ -566,7 +569,8 @@ function Updates() {
   return (
     <>
       <Row
-        sub={update ? `Version ${update.version} is ready. Use the button at the bottom left to install it.` : "Booth checks GitHub for a new version when it starts."}
+        sub={update ? `Version ${update.version} is ready` : undefined}
+        tip={update ? "Install it with the button at the bottom left." : "Booth checks GitHub for a new version when it starts."}
         title={version ? `Booth ${version}` : "Booth"}
       >
         <button className="btn ghost sm" disabled={checking} onClick={check} type="button">
@@ -654,7 +658,7 @@ function LogView() {
             wordBreak: "break-word",
             padding: 12,
             borderRadius: 12,
-            background: "rgba(0,0,0,0.35)",
+            background: "var(--b-well)",
             color: "var(--b-muted)",
           }}
         >
@@ -662,6 +666,24 @@ function LogView() {
         </pre>
       )}
     </>
+  );
+}
+
+function ThemePicker() {
+  const [choice, setChoice] = useThemeChoice();
+  const opts: [ThemeChoice, string][] = [
+    ["system", "System"],
+    ["light", "Light"],
+    ["dark", "Dark"],
+  ];
+  return (
+    <div aria-label="Theme" className="seg" role="group">
+      {opts.map(([v, label]) => (
+        <button aria-pressed={choice === v} key={v} onClick={() => setChoice(v)} type="button">
+          {label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -689,6 +711,12 @@ export function Settings() {
         <h1 className="h1">Settings</h1>
       </div>
 
+      <Section title="Appearance">
+        <Row title="Theme">
+          <ThemePicker />
+        </Row>
+      </Section>
+
       <Section title="Output">
         {overview ? (
           <Row sub={overview.takes_dir} title="Takes folder">
@@ -702,12 +730,12 @@ export function Settings() {
           </Row>
         ) : null}
         <Row
-          sub="Checks each take for skipped words and early endings and redoes it. A little slower."
+          tip="Checks each take for skipped words and early endings and redoes it. A little slower."
           title="Guard against skips and early endings"
         >
           <Switch label="Guard against skips" on={!!settings?.laci} onChange={(v) => save({ laci: v })} />
         </Row>
-        <Row sub="Faster first line next time, but the model keeps its memory." title="Keep the engine loaded when Booth closes">
+        <Row tip="Faster first line next time, but the model keeps its memory." title="Keep the engine loaded when Booth closes">
           <Switch
             label="Keep the engine loaded"
             on={!!settings?.keep_engine_running}
@@ -717,13 +745,13 @@ export function Settings() {
       </Section>
 
       <Section
-        sub="Words the voice should say differently, like SQL as sequel. Your text and takes keep the words as you wrote them."
+        tip="Words the voice should say differently, like SQL as sequel. Your text and takes keep the words as you wrote them."
         title="Pronunciation"
       >
         <Pronunciations save={save} settings={settings} />
       </Section>
 
-      <Section sub="Booth runs ZONOS3-Mini on this computer. Nothing leaves it." title="Models">
+      <Section tip="Booth runs ZONOS3-Mini on this computer. Nothing leaves it." title="Models">
         <RunOn save={save} settings={settings} />
         <Models />
       </Section>
@@ -732,7 +760,7 @@ export function Settings() {
         <Updates />
       </Section>
 
-      <Section sub="Let Claude speak with your Booth voices. Takes land in the same folder." title="Use Booth from Claude">
+      <Section tip="Let Claude speak with your Booth voices. Takes land in the same folder." title="Use Booth from Claude">
         <Mcp />
         <label style={{ display: "flex", gap: 10, fontSize: 13, lineHeight: 1.5, cursor: "pointer" }}>
           <input
@@ -741,11 +769,14 @@ export function Settings() {
             onChange={() => save({ mcp_allow_cloning: !settings?.mcp_allow_cloning })}
             type="checkbox"
           />
-          <span>Let Claude clone voices from audio files (off by default; clones still need your permission to use the voice).</span>
+          <span>
+            Let Claude clone voices from audio files
+            <Tip text="Off by default. A cloned voice still needs your permission before Claude can use it." />
+          </span>
         </label>
       </Section>
 
-      <Section sub="What Booth asked the voice engine to do and how it went. If something goes wrong, save a report and send us the one file it makes." title="Log">
+      <Section tip="What Booth asked the voice engine to do and how it went. If something goes wrong, save a report and send us the one file it makes." title="Log">
         <LogView />
       </Section>
     </>

@@ -1,10 +1,11 @@
+// NoFaceTube UI kit: edit in nofacetube-kit/ui, then run sync.py. Local edits get overwritten.
 import { cn } from "@workspace/ui/lib/utils";
 
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   return (
     <kbd
       className={cn(
-        "pointer-events-none inline-flex h-5 w-fit min-w-5 select-none items-center justify-center gap-1 rounded-sm bg-muted in-data-[slot=tooltip-content]:bg-background/20 px-1 font-medium font-sans in-data-[slot=tooltip-content]:text-background text-muted-foreground text-xs dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3",
+        "pointer-events-none inline-flex h-[17px] w-fit min-w-4 select-none items-center justify-center gap-1 rounded-[3px] border border-line-strong in-data-[slot=tooltip-content]:border-transparent border-b-2 bg-paper in-data-[slot=tooltip-content]:bg-background/20 px-1 font-mono in-data-[slot=tooltip-content]:text-background text-[10.5px] text-ink-2 [&_svg:not([class*='size-'])]:size-3",
         className
       )}
       data-slot="kbd"

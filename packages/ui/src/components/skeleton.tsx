@@ -1,3 +1,4 @@
+// NoFaceTube UI kit: edit in nofacetube-kit/ui, then run sync.py. Local edits get overwritten.
 import { cn } from "@workspace/ui/lib/utils";
 
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {

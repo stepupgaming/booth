@@ -274,3 +274,29 @@ Biome's linter will catch most issues automatically. Focus your attention on:
 ---
 
 Most formatting and common issues are automatically fixed by Biome. Run `pnpm dlx ultracite fix` before committing to ensure compliance.
+
+## Brand (NoFaceTube)
+
+Booth is part of the NoFaceTube family. Colors, fonts and corners come from
+`packages/ui/src/styles/nofacetube.css`, a copy generated from the NoFaceTube design system. Don't
+edit that file by hand; it gets overwritten.
+
+- Booth's own screens are styled in `packages/core/src/booth/booth.css`. It (and any inline style)
+  only uses the theme variables: `var(--bg)`, `var(--surface)`, `var(--ink)`, `var(--ink-muted)`,
+  `var(--line)`, `var(--red)`, `var(--red-fill)`, ... Never write a hex/rgb color, a font name or a
+  shadow. The `--b-*` names are aliases of those, kept for older code.
+- One primary (red) button per view. Everything else is outline or ghost.
+- Red + black is the brand. Blue (`var(--blue)`) is only for plain links and info, never decoration.
+- Flat: borders, not shadows, glows, gradients or blur. Only menus and toasts float.
+- Corners: buttons/inputs 8px, cards 12px, nothing rounder (round play buttons and switches excepted).
+- Numbers that matter (time, counts, sizes, versions) in the mono font.
+- Sentence case everywhere. No emoji.
+- The UI never explains itself. No sentence on screen that describes what a control, mode or
+  section does ("Hears the recording itself...", "These change who is speaking..."). Labels are
+  names. If something truly needs explaining, put it in a `<Tip text="..." />` (ui.tsx) beside
+  the label. Allowed on screen: status, errors that say how to fix them, input placeholders, an
+  empty state's one line + action.
+- Voices show as the sound-wave badge (`Orb` in ui.tsx), not photos or drawings.
+- Must work in both light and dark (`.dark` on `<html>`, set by the theme script; Settings has
+  System / Light / Dark). Check both before calling a UI change done.
+
