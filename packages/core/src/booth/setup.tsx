@@ -256,7 +256,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
             </div>
             <h1 className="setup-head">
               {heads[step]}
-              <Tip text={subs[step]} />
+              <Tip text={subs[step] ?? ""} />
             </h1>
           </div>
 
